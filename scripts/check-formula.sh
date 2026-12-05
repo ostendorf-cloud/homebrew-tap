@@ -104,7 +104,7 @@ find_brew() {
 # request is checked at its merge commit. Refuses to touch a tap that was
 # there before.
 tap_checkout() {
-  if brew tap | grep -Fxq "${tap}"; then
+  if grep -Fxq "${tap}" < <(brew tap); then
     die "${tap} is already tapped: untap it first, this check needs its own copy of the checkout"
   fi
   brew tap "${tap}" "$(pwd -P)"
