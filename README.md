@@ -53,10 +53,12 @@ carries its own template. The release workflow does these steps:
 
 1. Create a token of the release GitHub App, limited to `homebrew-tap`, with `contents: write`.
 2. Check out this repository at a pinned commit, to get the script.
-3. Check out this repository at `main`, to commit to.
-4. Run `render_formula.py release`. It reads the checksums file of the release, picks the archive
-   of each platform by a name pattern, and writes the formula.
-5. Commit the formula and push it to `main` with the token.
+3. Run `render_formula.py publish` with the token in `GH_TOKEN`. It reads the checksums file of
+   the release, picks the archive of each platform by a name pattern, renders the formula and
+   writes it to `main` through the GitHub Contents API. GitHub creates the commit and signs it,
+   so the workflow needs no push and no signing key. The commit message is
+   `feat(formula): <name> <version>` with a `Signed-off-by` line of the identity you pass in
+   `--signoff`. A formula that is already identical is left alone.
 
 ```yaml
 - id: token
@@ -73,38 +75,24 @@ carries its own template. The release workflow does these steps:
     ref: <commit of the tap that holds the script>
     path: tap-script
     persist-credentials: false
-- uses: actions/checkout@<commit>  # <version>
-  with:
-    repository: ostendorf-cloud/homebrew-tap
-    ref: main
-    path: tap
-    persist-credentials: false
-- name: Render the formula
+- name: Publish the formula
   env:
     TAG: ${{ github.ref_name }}
+    GH_TOKEN: ${{ steps.token.outputs.token }}
   run: >
-    python3 tap-script/scripts/render_formula.py release
+    python3 tap-script/scripts/render_formula.py publish
+    --signoff "release bot <release@ostendorf.cloud>"
     --repository "$GITHUB_REPOSITORY" --tag "$TAG" --version "${TAG#v}"
     --name gitcd --binary gitcd --test-command "gitcd version"
     --description "Clone repositories into a predictable layout and set a git identity per remote"
     --homepage "https://github.com/$GITHUB_REPOSITORY" --license Apache-2.0 --depends-on git
     --darwin-arm64 "*_darwin_arm64.tar.gz" --darwin-amd64 "*_darwin_amd64.tar.gz"
     --linux-arm64 "*_linux_arm64.tar.gz" --linux-amd64 "*_linux_amd64.tar.gz"
-    --output tap/Formula/gitcd.rb
-- name: Commit and push the formula
-  env:
-    TAG: ${{ github.ref_name }}
-    GH_TOKEN: ${{ steps.token.outputs.token }}
-  run: |
-    git -C tap add Formula/gitcd.rb
-    git -C tap -c user.name="release bot" -c user.email="release@ostendorf.cloud" \
-      commit --signoff --message "chore: update gitcd to $TAG"
-    AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
-    git -C tap -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" \
-      push origin HEAD:main
 ```
 
-The checksums file is `checksums.txt` unless `--checksums-name` says otherwise, with one
+The token is read from `GH_TOKEN` only, never from an argument, and the script never prints it.
+`--tap` and `--branch` default to `ostendorf-cloud/homebrew-tap` and `main`. `release` and
+`render` print or write the file instead, for a dry run. The checksums file is `checksums.txt` unless `--checksums-name` says otherwise, with one
 `<sha256>  <archive name>` line per archive. A pattern has to match exactly one archive, and
 all four platforms are required. `render_formula.py render` takes the four URLs and checksums
 directly. The archive holds the binary at its top level, named by `--binary`.

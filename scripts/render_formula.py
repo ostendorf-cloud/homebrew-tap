@@ -2,9 +2,12 @@
 """Renders a Homebrew formula from the facts of a release.
 
 This is the one place that knows how a formula of this tap is written. A tool's release
-workflow calls it and commits the result, see the README.
+workflow calls it, see the README.
 
 Usage:
+    python scripts/render_formula.py publish <metadata> --repository OWNER/REPO --tag TAG
+        --signoff "NAME <EMAIL>" [--tap OWNER/REPO] [--branch main] <four patterns>
+
     python scripts/render_formula.py render <metadata> --darwin-arm64 URL SHA256 ...
     python scripts/render_formula.py release <metadata> --repository OWNER/REPO --tag TAG
         --darwin-arm64 PATTERN --darwin-amd64 PATTERN --linux-arm64 PATTERN
@@ -23,17 +26,27 @@ one is an error. Without --output the formula goes to standard output.
 
 The release has to be published, because the checksums file is read from its public
 download URL. Exit codes: 0 fine, 2 wrong input or an unreadable release.
+
+"publish" renders like "release" and writes the file to the tap through the GitHub
+Contents API: PUT /repos/<tap>/contents/Formula/<name>.rb, with the sha of the current
+file when it exists. GitHub creates the commit and signs it, so the script sets no author
+or committer. The message is `feat(formula): <name> <version>` with a Signed-off-by line
+of the identity in --signoff. The token comes from the environment variable GH_TOKEN and
+is never printed. An identical file is left alone and the script says so.
 """
 
 from __future__ import annotations
 
 import argparse
+import base64
 import fnmatch
+import json
+import os
 import re
 import sys
 import urllib.error
 import urllib.request
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -53,6 +66,11 @@ HEADER = (
 )
 
 Fetch = Callable[[str], str]
+# method, URL, JSON body or None, returns the status code and the decoded JSON answer.
+Api = Callable[[str, str, "dict[str, object] | None"], "tuple[int, dict[str, object]]"]
+
+API = "https://api.github.com"
+SIGNOFF = re.compile(r"^[^<>\n]+ <[^<>\s@]+@[^<>\s]+>$")
 
 
 @dataclass(frozen=True)
@@ -230,7 +248,76 @@ def fetch_text(url: str) -> str:
         return response.read().decode("utf-8")
 
 
-def add_metadata(parser: argparse.ArgumentParser) -> None:
+def github_api(token: str) -> Api:
+    """Returns a function that calls the GitHub API with the token."""
+
+    def call(
+        method: str, url: str, body: dict[str, object] | None
+    ) -> tuple[int, dict[str, object]]:
+        data = None if body is None else json.dumps(body).encode("utf-8")
+        request = urllib.request.Request(
+            url,
+            data=data,
+            method=method,
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Accept": "application/vnd.github+json",
+                "X-GitHub-Api-Version": "2022-11-28",
+                "User-Agent": "render-formula",
+            },
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                return response.status, json.load(response)
+        except urllib.error.HTTPError as error:
+            try:
+                return error.code, json.load(error)
+            except ValueError:
+                return error.code, {}
+
+    return call
+
+
+def commit_message(name: str, version: str, signoff: str) -> str:
+    """Returns the Conventional Commit message with the Signed-off-by trailer."""
+    if not SIGNOFF.match(signoff):
+        raise ValueError("--signoff has to look like 'Name <name@example.com>'")
+    return f"feat(formula): {name} {version}\n\nSigned-off-by: {signoff}\n"
+
+
+def publish(api: Api, tap: str, branch: str, name: str, text: str, message: str) -> str:
+    """Writes Formula/<name>.rb to the tap. Returns created, updated or unchanged."""
+    if not REPOSITORY.match(tap):
+        raise ValueError(f"tap '{tap}' is not OWNER/REPO")
+    if not re.match(r"^[A-Za-z0-9._/-]+$", branch):
+        raise ValueError(f"branch '{branch}' is not a branch name")
+    url = f"{API}/repos/{tap}/contents/Formula/{name}.rb"
+    status, current = api("GET", f"{url}?ref={branch}", None)
+    body: dict[str, object] = {
+        "message": message,
+        "content": base64.b64encode(text.encode("utf-8")).decode("ascii"),
+        "branch": branch,
+    }
+    outcome = "created"
+    if status == 200:
+        old = base64.b64decode(str(current.get("content", ""))).decode("utf-8")
+        if old == text:
+            return "unchanged"
+        body["sha"] = current["sha"]
+        outcome = "updated"
+    elif status != 404:
+        raise OSError(f"reading Formula/{name}.rb of {tap} failed: HTTP {status}")
+    status, answer = api("PUT", url, body)
+    if status not in (200, 201):
+        raise OSError(
+            f"writing Formula/{name}.rb to {tap} failed: HTTP {status}"
+            f" {answer.get('message', '')}. If the ruleset refuses the write, the"
+            " release App needs a bypass for this path."
+        )
+    return outcome
+
+
+def add_metadata(parser: argparse.ArgumentParser, output: bool = True) -> None:
     parser.add_argument("--name", required=True)
     parser.add_argument("--description", required=True)
     parser.add_argument("--homepage", required=True)
@@ -239,7 +326,8 @@ def add_metadata(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--binary", required=True)
     parser.add_argument("--test-command", required=True)
     parser.add_argument("--depends-on", action="append", default=[])
-    parser.add_argument("--output")
+    if output:
+        parser.add_argument("--output")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -257,11 +345,23 @@ def build_parser() -> argparse.ArgumentParser:
     release.add_argument("--tag", required=True)
     release.add_argument("--checksums-name", default="checksums.txt")
     release.add_argument("--checksums-file")
+    publishing = commands.add_parser(
+        "publish", help="render from a release and write the file to the tap"
+    )
+    add_metadata(publishing, output=False)
+    publishing.add_argument("--repository", required=True)
+    publishing.add_argument("--tag", required=True)
+    publishing.add_argument("--checksums-name", default="checksums.txt")
+    publishing.add_argument("--checksums-file")
+    publishing.add_argument("--signoff", required=True, metavar="'NAME <EMAIL>'")
+    publishing.add_argument("--tap", default="ostendorf-cloud/homebrew-tap")
+    publishing.add_argument("--branch", default="main")
     for platform in PLATFORMS:
         explicit.add_argument(
             f"--{platform}", nargs=2, metavar=("URL", "SHA256"), required=True
         )
         release.add_argument(f"--{platform}", metavar="PATTERN", required=True)
+        publishing.add_argument(f"--{platform}", metavar="PATTERN", required=True)
     return parser
 
 
@@ -307,13 +407,34 @@ def run(arguments: argparse.Namespace, fetch: Fetch) -> str:
     return render(formula_from(arguments, archives))
 
 
-def main(argv: Sequence[str], fetch: Fetch = fetch_text) -> int:
+def main(
+    argv: Sequence[str],
+    fetch: Fetch = fetch_text,
+    api: Api | None = None,
+    environment: Mapping[str, str] | None = None,
+) -> int:
     try:
         arguments = build_parser().parse_args(argv)
     except SystemExit as exit_request:
         return 2 if exit_request.code else 0
     try:
         text = run(arguments, fetch)
+        if arguments.command == "publish":
+            token = (os.environ if environment is None else environment).get(
+                "GH_TOKEN", ""
+            )
+            if api is None:
+                if not token:
+                    raise ValueError("GH_TOKEN is not set")
+                api = github_api(token)
+            message = commit_message(
+                arguments.name, arguments.version, arguments.signoff
+            )
+            outcome = publish(
+                api, arguments.tap, arguments.branch, arguments.name, text, message
+            )
+            print(f"Formula/{arguments.name}.rb of {arguments.tap}: {outcome}")
+            return 0
     except (ValueError, OSError, urllib.error.URLError) as error:
         print(f"render formula: {error}", file=sys.stderr)
         return 2

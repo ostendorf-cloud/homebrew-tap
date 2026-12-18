@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Tests of the formula renderer: the shape of gitcd, the checksums file and the inputs."""
 
+import base64
 import contextlib
 import dataclasses
 import io
@@ -239,6 +240,133 @@ class CommandTest(unittest.TestCase):
     def test_wrong_usage_exits_with_two(self) -> None:
         self.assertEqual(run_main("release")[0], 2)
         self.assertEqual(run_main()[0], 2)
+
+
+SIGNOFF = "Release Bot <release@example.com>"
+URL = "https://api.github.com/repos/ostendorf-cloud/homebrew-tap/contents/Formula/gitcd.rb"
+
+
+class FakeApi:
+    """Answers with recorded responses and keeps every request."""
+
+    def __init__(self, answers: list[tuple[int, dict]]) -> None:
+        self.answers = list(answers)
+        self.requests: list[tuple[str, str, dict | None]] = []
+
+    def __call__(self, method: str, url: str, body: dict | None) -> tuple[int, dict]:
+        self.requests.append((method, url, body))
+        return self.answers.pop(0)
+
+
+def recorded(text: str) -> dict:
+    content = base64.encodebytes(text.encode("utf-8")).decode("ascii")
+    return {"sha": "abc123", "content": content}
+
+
+def publish_main(
+    api: FakeApi, *extra: str, token: str = "secret-token"
+) -> tuple[int, str, str]:
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        code = render_formula.main(
+            [
+                "publish", *METADATA, "--repository=ostendorf-cloud/gitcd", "--tag=v0.2.0",
+                f"--signoff={SIGNOFF}", f"--checksums-file={CHECKSUMS_FILE}", *PATTERNS, *extra,
+            ],
+            api=api,
+            environment={"GH_TOKEN": token} if token else {},
+        )  # fmt: skip
+    return code, out.getvalue(), err.getvalue()
+
+
+CHECKSUMS_DIRECTORY = tempfile.TemporaryDirectory()
+CHECKSUMS_FILE = Path(CHECKSUMS_DIRECTORY.name) / "checksums.txt"
+CHECKSUMS_FILE.write_text(CHECKSUMS, encoding="utf-8")
+
+
+class PublishTest(unittest.TestCase):
+    golden = GOLDEN.read_text(encoding="utf-8")
+
+    def test_a_new_formula_is_created_without_sha(self) -> None:
+        api = FakeApi([(404, {"message": "Not Found"}), (201, {})])
+        code, out, err = publish_main(api)
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn("created", out)
+        method, url, body = api.requests[1]
+        self.assertEqual((method, url), ("PUT", URL))
+        assert body is not None
+        self.assertNotIn("sha", body)
+        self.assertEqual(body["branch"], "main")
+        self.assertEqual(base64.b64decode(str(body["content"])).decode(), self.golden)
+        self.assertEqual(
+            body["message"],
+            f"feat(formula): gitcd 0.2.0\n\nSigned-off-by: {SIGNOFF}\n",
+        )
+
+    def test_an_existing_formula_is_updated_with_its_sha(self) -> None:
+        api = FakeApi([(200, recorded("old\n")), (200, {})])
+        code, out, _ = publish_main(api)
+        self.assertEqual(code, 0)
+        self.assertIn("updated", out)
+        assert api.requests[1][2] is not None
+        self.assertEqual(api.requests[1][2]["sha"], "abc123")
+        self.assertTrue(api.requests[0][1].endswith("?ref=main"))
+
+    def test_an_identical_formula_is_not_written(self) -> None:
+        api = FakeApi([(200, recorded(self.golden))])
+        code, out, _ = publish_main(api)
+        self.assertEqual(code, 0)
+        self.assertIn("unchanged", out)
+        self.assertEqual(len(api.requests), 1)
+
+    def test_no_author_or_committer_is_sent(self) -> None:
+        api = FakeApi([(404, {}), (201, {})])
+        publish_main(api)
+        body = api.requests[1][2]
+        assert body is not None
+        self.assertEqual(set(body), {"message", "content", "branch"})
+
+    def test_a_refused_write_names_the_bypass_and_not_the_token(self) -> None:
+        api = FakeApi(
+            [(404, {}), (403, {"message": "Repository rule violations found"})]
+        )
+        code, out, err = publish_main(api)
+        self.assertEqual(code, 2)
+        self.assertIn("HTTP 403", err)
+        self.assertIn("bypass", err)
+        self.assertNotIn("secret-token", out + err)
+
+    def test_an_unreadable_formula_is_an_error(self) -> None:
+        code, _, err = publish_main(FakeApi([(500, {})]))
+        self.assertEqual(code, 2)
+        self.assertIn("HTTP 500", err)
+
+    def test_a_missing_token_is_an_error_before_any_request(self) -> None:
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = render_formula.main(
+                ["publish", *METADATA, "--repository=ostendorf-cloud/gitcd", "--tag=v0.2.0",
+                 f"--signoff={SIGNOFF}", f"--checksums-file={CHECKSUMS_FILE}", *PATTERNS],
+                environment={},
+            )  # fmt: skip
+        self.assertEqual(code, 2)
+        self.assertIn("GH_TOKEN", err.getvalue())
+
+    def test_a_bad_signoff_is_an_error_before_any_request(self) -> None:
+        api = FakeApi([])
+        code, _, err = publish_main(api, "--signoff=nobody")
+        self.assertEqual(code, 2)
+        self.assertIn("--signoff", err)
+        self.assertEqual(api.requests, [])
+
+    def test_the_token_is_not_an_argument(self) -> None:
+        self.assertEqual(publish_main(FakeApi([]), "--token=x")[0], 2)
+
+    def test_another_tap_and_branch_are_used(self) -> None:
+        api = FakeApi([(404, {}), (201, {})])
+        publish_main(api, "--tap=example/tap", "--branch=release")
+        self.assertIn("/repos/example/tap/contents/", api.requests[0][1])
+        self.assertTrue(api.requests[0][1].endswith("?ref=release"))
 
 
 if __name__ == "__main__":
