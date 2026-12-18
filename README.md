@@ -1,52 +1,131 @@
-# homebrew-tap
+<!-- markdownlint-disable MD013 MD033 MD036 MD041 -->
+<div align="center">
 
-Homebrew formulae for ostendorf-cloud tools.
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/wordmark-dark.svg">
+    <img src=".github/assets/wordmark.svg" alt="homebrew-tap" height="48">
+  </picture>
+</h1>
 
-## Use
+**Homebrew formulae and casks for the tools of ostendorf-cloud**
+
+[![License](https://img.shields.io/badge/license-Apache--2.0-00656e?style=flat-square&labelColor=24292f)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/ostendorf-cloud/homebrew-tap/checks.yaml?label=CI&style=flat-square&labelColor=24292f)](https://github.com/ostendorf-cloud/homebrew-tap/actions/workflows/checks.yaml)
+[![OpenSSF Scorecard](https://img.shields.io/ossf-scorecard/github.com/ostendorf-cloud/homebrew-tap?label=OpenSSF%20Scorecard&style=flat-square&labelColor=24292f)](https://scorecard.dev/viewer/?uri=github.com/ostendorf-cloud/homebrew-tap)
+
+**[🤝 Contributing](CONTRIBUTING.md)** · **[🔒 Security](SECURITY.md)**
+
+</div>
+
+---
+
+## ✨ What it is
+
+This tap installs the command line tools and apps of ostendorf-cloud with Homebrew, on macOS and
+Linux. Each tool's own release workflow publishes its formula here, so a formula always matches
+the latest release of its tool.
+
+## 📦 Install
 
 ```sh
 brew tap ostendorf-cloud/tap
 brew install gitcd
 ```
 
-The tap name is `ostendorf-cloud/tap` rather than the repository name: Homebrew maps a tap to a
-repository called `homebrew-<name>`, so this repository has to be called `homebrew-tap`.
-
-A formula can also be installed without tapping first:
+Homebrew maps the tap `ostendorf-cloud/tap` to the repository `homebrew-tap`. You can also
+install without tapping first:
 
 ```sh
 brew install ostendorf-cloud/tap/gitcd
 ```
 
-## What is here
+| Name | Kind | What it does |
+| --- | --- | --- |
+| `gitcd` | formula | [gitcd](https://github.com/ostendorf-cloud/gitcd) clones repositories into a predictable layout and applies a git identity profile per remote |
+| `audio-router` | cask | [audio-router](https://github.com/ostendorf-cloud/audio-router) routes the audio of single apps to channel pairs of any output device |
 
-`Formula/` holds one formula per tool. Nothing in it is written by hand: each tool's own release
-pipeline publishes its formula here through goreleaser when it cuts a release, so a formula's
-content belongs to the repository that produced it.
+## 📤 Publish a formula
 
-A pull request changing a formula by hand is therefore the wrong fix. The change belongs in the
-tool's `.goreleaser.yaml`, and the next release brings it here.
+A tool publishes its formula from its own release workflow, after the release is public.
+`scripts/render_formula.py` is the one place that knows how a formula is written. A tool never
+carries its own template. The release workflow does these steps:
 
-## Tools
+1. Create a token of the release GitHub App, limited to `homebrew-tap`, with `contents: write`.
+2. Check out this repository at a pinned commit, to get the script.
+3. Check out this repository at `main`, to commit to.
+4. Run `render_formula.py release`. It reads the checksums file of the release, picks the archive
+   of each platform by a name pattern, and writes the formula.
+5. Commit the formula and push it to `main` with the token.
 
-| Formula | Tool |
-| --- | --- |
-| `gitcd` | [gitcd](https://github.com/ostendorf-cloud/gitcd), clones repositories into a predictable layout and applies a git identity profile per remote |
-
-## Development
-
-```sh
-task setup
-task --list
-task check
+```yaml
+- id: token
+  uses: actions/create-github-app-token@<commit>  # <version>
+  with:
+    client-id: ${{ vars.GH_APP_RELEASE_CLIENT_ID }}
+    private-key: ${{ secrets.GH_APP_RELEASE_PRIVATE_KEY }}
+    owner: ostendorf-cloud
+    repositories: homebrew-tap
+    permission-contents: write
+- uses: actions/checkout@<commit>  # <version>
+  with:
+    repository: ostendorf-cloud/homebrew-tap
+    ref: <commit of the tap that holds the script>
+    path: tap-script
+    persist-credentials: false
+- uses: actions/checkout@<commit>  # <version>
+  with:
+    repository: ostendorf-cloud/homebrew-tap
+    ref: main
+    path: tap
+    persist-credentials: false
+- name: Render the formula
+  env:
+    TAG: ${{ github.ref_name }}
+  run: >
+    python3 tap-script/scripts/render_formula.py release
+    --repository "$GITHUB_REPOSITORY" --tag "$TAG" --version "${TAG#v}"
+    --name gitcd --binary gitcd --test-command "gitcd version"
+    --description "Clone repositories into a predictable layout and set a git identity per remote"
+    --homepage "https://github.com/$GITHUB_REPOSITORY" --license Apache-2.0 --depends-on git
+    --darwin-arm64 "*_darwin_arm64.tar.gz" --darwin-amd64 "*_darwin_amd64.tar.gz"
+    --linux-arm64 "*_linux_arm64.tar.gz" --linux-amd64 "*_linux_amd64.tar.gz"
+    --output tap/Formula/gitcd.rb
+- name: Commit and push the formula
+  env:
+    TAG: ${{ github.ref_name }}
+    GH_TOKEN: ${{ steps.token.outputs.token }}
+  run: |
+    git -C tap add Formula/gitcd.rb
+    git -C tap -c user.name="release bot" -c user.email="release@ostendorf.cloud" \
+      commit --signoff --message "chore: update gitcd to $TAG"
+    AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
+    git -C tap -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" \
+      push origin HEAD:main
 ```
 
-The generating tool checks URLs, hashes and structure before it publishes a formula. This
-repository then runs `brew audit --strict`, `brew style`, an install from source and `brew test`
-on every changed formula, on macOS and Linux. `task lint:formula` and `task test:formula` run
-them, but only CI calls them: they are not part of `task check`, because they tap this checkout
-and execute the formula. Without `CHECK_BASE` they check every formula.
+The checksums file is `checksums.txt` unless `--checksums-name` says otherwise, with one
+`<sha256>  <archive name>` line per archive. A pattern has to match exactly one archive, and
+all four platforms are required. `render_formula.py render` takes the four URLs and checksums
+directly. The archive holds the binary at its top level, named by `--binary`.
 
-## License
+Every push to `main` runs the formula checks on macOS and Linux. A red check means a published
+formula is broken: fix the tool's release workflow and cut a release, because the next release
+overwrites the formula.
 
-Apache-2.0. See `LICENSE`.
+## 🛠️ Development
+
+```sh
+task setup   # install the pinned tools
+task check   # every check, in parallel
+```
+
+[CONTRIBUTING.md](CONTRIBUTING.md) explains how to propose a change.
+
+## 🔒 Security
+
+Report a vulnerability as described in [SECURITY.md](SECURITY.md).
+
+## 📄 License
+
+[Apache License 2.0](LICENSE).
