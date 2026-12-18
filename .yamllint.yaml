@@ -1,7 +1,8 @@
+# SPDX-License-Identifier: Apache-2.0
 extends: default
 
 ignore:
-  - .claude/worktrees/
+  - .worktrees/
 
 rules:
   line-length:
