@@ -49,6 +49,8 @@ Update a tool with `brew upgrade <name>`.
 | Name | Kind | What it does |
 | --- | --- | --- |
 | `gitcd` | formula | [gitcd](https://github.com/ostendorf-cloud/gitcd) clones repositories into a predictable layout and applies a git identity profile per remote |
+| `release-me` | formula | [release-me](https://github.com/ostendorf-cloud/release-me) opens release pull requests, tags and releases from conventional commits |
+| `windkraft-runner` | formula | The runner of [windkraft](https://github.com/ostendorf-cloud/windkraft) runs coding agent sessions and checks on a host |
 | `audio-router` | cask | [audio-router](https://github.com/ostendorf-cloud/audio-router) routes the audio of single apps to channel pairs of any output device. It needs an Apple silicon Mac with macOS Sonoma or newer |
 
 Each tool's own repository has its documentation.
