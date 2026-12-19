@@ -14,8 +14,8 @@ repeated here.
   of a release. `check_formula.py` finds the changed formulae and runs the Homebrew checks, as the
   jobs `formula-macos` and `formula-linux`. The shared checks live here too:
   `check_commits.py`, `commit_msg.py`, `check_commit_signatures.py`, `check_spelling.py`,
-  `license_files.py`, `check_license_headers.py` and `check_license_spdx.py`. No shell script is
-  left in the repository.
+  `check_wording.py`, `license_files.py`, `check_license_headers.py` and
+  `check_license_spdx.py`. No shell script is left in the repository.
 - `tests/testdata/gitcd.rb`: the expected output of the renderer for gitcd, a golden file.
 
 ## Commands

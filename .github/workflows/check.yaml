@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-name: checks
+name: check
 
 # One written-out job per check, named like the check. Each job runs exactly one task, the
 # same one a person runs locally. The jobs formula-macos and formula-linux run the same task
@@ -215,6 +215,16 @@ jobs:
           persist-credentials: false
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
       - run: task check:spelling
+
+  wording:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92  # v5.5.0
+      - run: task check:wording
 
   yaml-lint:
     runs-on: ubuntu-latest
