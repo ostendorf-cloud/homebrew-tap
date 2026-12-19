@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 version: "3"
 
 tasks:
@@ -7,57 +8,126 @@ tasks:
       - mise trust
       - mise install
 
+  gitignore:sync:
+    desc: Bring the managed region of .gitignore up to the newest template versions
+    cmds:
+      - gitignore-sync sync
+
+  fmt:
+    desc: Format the Python scripts and tests
+    cmds:
+      - ruff format .
+
+  fix:license-headers:
+    desc: Add the missing SPDX line to every source file, in the comment style of its type
+    cmds:
+      - python scripts/check_license_headers.py --fix
+
   check:
-    desc: Every check, one after another
-    cmds:
-      - task: lint:markdown
-      - task: lint:yaml
-      - task: lint:actions
-      - task: lint:secrets
-      - task: lint:shell
-      - task: test:shell
+    desc: Every check, in parallel
+    deps:
+      - check:actions-lint
+      - check:commit-signatures
+      - check:commit-signoff
+      - check:commit-subjects
+      - check:formula
+      - check:gitignore
+      - check:gitleaks
+      - check:license-headers
+      - check:license-spdx
+      - check:markdown-lint
+      - check:python-lint
+      - check:scripts-test
+      - check:spelling
+      - check:wording
+      - check:yaml-lint
 
-  lint:markdown:
-    desc: Markdown lint
-    cmds:
-      - markdownlint-cli2 "**/*.md"
-
-  lint:yaml:
-    desc: YAML lint
-    cmds:
-      - yamllint .
-
-  lint:actions:
+  check:actions-lint:
     desc: GitHub Actions workflow lint
     cmds:
       - actionlint
 
-  lint:secrets:
+  check:commit-signatures:
+    desc: GitHub reports every commit of the pull request as verified. Skipped outside a pull request
+    cmds:
+      - python scripts/check_commit_signatures.py
+
+  check:commit-signoff:
+    desc: Every commit of a range has a Signed-off-by line, by default origin/main to HEAD
+    vars:
+      BASE: '{{.BASE | default "origin/main"}}'
+      HEAD: '{{.HEAD | default "HEAD"}}'
+    cmds:
+      - python scripts/check_commits.py signoff "{{.BASE}}" "{{.HEAD}}"
+
+  check:commit-subjects:
+    desc: Every commit of a range has a Conventional Commit subject, by default origin/main to HEAD
+    vars:
+      BASE: '{{.BASE | default "origin/main"}}'
+      HEAD: '{{.HEAD | default "HEAD"}}'
+    cmds:
+      - python scripts/check_commits.py subjects "{{.BASE}}" "{{.HEAD}}"
+
+  # It needs Homebrew, taps this checkout as ostendorf-cloud/tap while it runs, and
+  # EXECUTES every formula it checks, see AGENTS.md. A range without a changed formula is a
+  # clean skip. Name another range with BASE and HEAD. An empty BASE checks every formula.
+  check:formula:
+    desc: brew audit --strict, brew style, brew install and brew test on the changed formulae
+    vars:
+      BASE: '{{.BASE | default "origin/main"}}'
+      HEAD: '{{.HEAD | default "HEAD"}}'
+    cmds:
+      - python scripts/check_formula.py check "{{.BASE}}" "{{.HEAD}}"
+
+  check:gitignore:
+    desc: Fails when .gitignore is out of sync with the stacks of its managed region
+    cmds:
+      - gitignore-sync check
+
+  check:gitleaks:
     desc: Secret scan over the git history
     cmds:
       - gitleaks git --no-banner --redact
 
-  lint:shell:
-    desc: Shell script lint
+  check:license-headers:
+    desc: Every source file starts with an SPDX line. The file set is scripts/license_files.py
     cmds:
-      - shellcheck scripts/*.sh
+      - python scripts/check_license_headers.py
 
-  test:shell:
-    desc: Self test of the formula check script, runs without Homebrew
+  check:license-spdx:
+    desc: The SPDX identifier of every source file is the license in LICENSE
     cmds:
-      - scripts/check-formula_test.sh
+      - python scripts/check_license_spdx.py
 
-  # CHECK_BASE is the commit before the change and CHECK_HEAD the commit to
-  # check. Unset, every formula is checked. CI only: not part of "check",
-  # because it needs Homebrew and taps this checkout as ostendorf-cloud/tap
-  # for the duration of the run.
-  lint:formula:
-    desc: brew audit --strict and brew style on the changed formulae
+  check:markdown-lint:
+    desc: Markdown lint
     cmds:
-      - scripts/check-formula.sh lint "${CHECK_BASE:-}" "${CHECK_HEAD:-HEAD}"
+      - markdownlint-cli2 "**/*.md"
 
-  # Executes the formula (Ruby) on this machine, see AGENTS.md.
-  test:formula:
-    desc: brew install --build-from-source and brew test on the changed formulae
+  check:python-lint:
+    desc: Lint and format check of the scripts and their tests
     cmds:
-      - scripts/check-formula.sh test "${CHECK_BASE:-}" "${CHECK_HEAD:-HEAD}"
+      - ruff check .
+      - ruff format --check .
+
+  check:scripts-test:
+    desc: Tests of the scripts of this repository, offline and without Homebrew
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    cmds:
+      - python -m unittest discover --start-directory tests --pattern "test_script_*.py" --verbose
+
+  check:spelling:
+    desc: English text uses American spelling. A line marked spelling-ok with a reason is exempt
+    cmds:
+      - python scripts/check_spelling.py
+
+  check:wording:
+    desc: Markdown has none of the patterns of generated prose that a script finds. A line with wording-ok and a reason is exempt
+    cmds:
+      - python scripts/check_wording.py
+
+  check:yaml-lint:
+    desc: YAML lint
+    cmds:
+      - yamllint .

@@ -1,52 +1,66 @@
-# homebrew-tap
+<!-- markdownlint-disable MD013 MD033 MD036 MD041 -->
+<div align="center">
 
-Homebrew formulae for ostendorf-cloud tools.
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/wordmark-dark.svg">
+    <img src=".github/assets/wordmark.svg" alt="homebrew-tap" height="48">
+  </picture>
+</h1>
 
-## Use
+**Install the tools of ostendorf-cloud with Homebrew**
+
+[![License](https://img.shields.io/badge/license-Apache--2.0-00656e?style=flat-square&labelColor=24292f)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/ostendorf-cloud/homebrew-tap/check.yaml?label=CI&style=flat-square&labelColor=24292f)](https://github.com/ostendorf-cloud/homebrew-tap/actions/workflows/check.yaml)
+[![Scorecard](https://img.shields.io/ossf-scorecard/github.com/ostendorf-cloud/homebrew-tap?label=scorecard&style=flat-square&labelColor=24292f&color=00656e)](https://scorecard.dev/viewer/?uri=github.com/ostendorf-cloud/homebrew-tap)
+
+**[🤝 Contributing](CONTRIBUTING.md)** · **[🔒 Security](SECURITY.md)**
+
+</div>
+
+---
+
+## ✨ Why this tap
+
+Each tool of ostendorf-cloud publishes its own formula to this tap when it cuts a release. The
+formula points at the release archive and its checksum, so `brew install` downloads the same
+binary as the release page and Homebrew checks its SHA-256 sum. You do not build from source and
+you do not unpack archives by hand.
+
+Every change to a formula runs `brew audit --strict`, `brew style`, `brew install` and `brew test`
+on macOS and Linux.
+
+## 📋 What you need
+
+- [Homebrew](https://brew.sh) on macOS or Linux.
+- An Intel or ARM processor for a formula. A cask is for macOS only.
+
+## 🚀 Install a formula
 
 ```sh
-brew tap ostendorf-cloud/tap
-brew install gitcd
+brew install ostendorf-cloud/tap/<name>
 ```
 
-The tap name is `ostendorf-cloud/tap` rather than the repository name: Homebrew maps a tap to a
-repository called `homebrew-<name>`, so this repository has to be called `homebrew-tap`.
+Homebrew maps the tap `ostendorf-cloud/tap` to this repository. The command taps it on first use.
+Update a tool with `brew upgrade <name>`.
 
-A formula can also be installed without tapping first:
+## 📦 What is in the tap
 
-```sh
-brew install ostendorf-cloud/tap/gitcd
-```
+| Name | Kind | What it does |
+| --- | --- | --- |
+| `gitcd` | formula | [gitcd](https://github.com/ostendorf-cloud/gitcd) clones repositories into a predictable layout and applies a git identity profile per remote |
+| `audio-router` | cask | [audio-router](https://github.com/ostendorf-cloud/audio-router) routes the audio of single apps to channel pairs of any output device. It needs an Apple silicon Mac with macOS Sonoma or newer |
 
-## What is here
+Each tool's own repository has its documentation.
 
-`Formula/` holds one formula per tool. Nothing in it is written by hand: each tool's own release
-pipeline publishes its formula here through goreleaser when it cuts a release, so a formula's
-content belongs to the repository that produced it.
+## 🛠️ Development
 
-A pull request changing a formula by hand is therefore the wrong fix. The change belongs in the
-tool's `.goreleaser.yaml`, and the next release brings it here.
+[CONTRIBUTING.md](CONTRIBUTING.md) explains the checks and how a tool publishes its formula.
 
-## Tools
+## 🔒 Security
 
-| Formula | Tool |
-| --- | --- |
-| `gitcd` | [gitcd](https://github.com/ostendorf-cloud/gitcd), clones repositories into a predictable layout and applies a git identity profile per remote |
+Report a vulnerability as described in [SECURITY.md](SECURITY.md).
 
-## Development
+## 📄 License
 
-```sh
-task setup
-task --list
-task check
-```
-
-The generating tool checks URLs, hashes and structure before it publishes a formula. This
-repository then runs `brew audit --strict`, `brew style`, an install from source and `brew test`
-on every changed formula, on macOS and Linux. `task lint:formula` and `task test:formula` run
-them, but only CI calls them: they are not part of `task check`, because they tap this checkout
-and execute the formula. Without `CHECK_BASE` they check every formula.
-
-## License
-
-Apache-2.0. See `LICENSE`.
+[Apache License 2.0](LICENSE).
