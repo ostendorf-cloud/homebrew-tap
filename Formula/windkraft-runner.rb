@@ -11,16 +11,16 @@ class WindkraftRunner < Formula
 
   on_macos do
     if Hardware::CPU.intel?
-      url "https://github.com/ostendorf-cloud/windkraft/releases/download/v0.1.1/windkraft-runner_0.1.1_darwin_amd64.tar.gz"
-      sha256 "2c3af3056bdc0a33bae7ccdb18ca0aacdb38135a2b9ac0b126c39108d0439d03"
+      url "https://github.com/ostendorf-cloud/windkraft/releases/download/v0.2.0/windkraft-runner_0.2.0_darwin_amd64.tar.gz"
+      sha256 "fe29242c03118eabe55bc37aed5e59352133505a1cdf9483144d6e0d38c30ebd"
 
       define_method(:install) do
         bin.install "windkraft-runner"
       end
     end
     if Hardware::CPU.arm?
-      url "https://github.com/ostendorf-cloud/windkraft/releases/download/v0.1.1/windkraft-runner_0.1.1_darwin_arm64.tar.gz"
-      sha256 "e4517252df064c3a381267f9bbf7212cb324472b738c2d09431192867fe3ec1e"
+      url "https://github.com/ostendorf-cloud/windkraft/releases/download/v0.2.0/windkraft-runner_0.2.0_darwin_arm64.tar.gz"
+      sha256 "555edfe9d8e62873fbc790ee6cb94fd428aad015a02f86d07f42f21e95a0422b"
 
       define_method(:install) do
         bin.install "windkraft-runner"
@@ -30,16 +30,16 @@ class WindkraftRunner < Formula
 
   on_linux do
     if Hardware::CPU.intel? && Hardware::CPU.is_64_bit?
-      url "https://github.com/ostendorf-cloud/windkraft/releases/download/v0.1.1/windkraft-runner_0.1.1_linux_amd64.tar.gz"
-      sha256 "2875db7527269b15b914bf4aecf9e101d4022cb46bd26c82c77e8d202dea3f3d"
+      url "https://github.com/ostendorf-cloud/windkraft/releases/download/v0.2.0/windkraft-runner_0.2.0_linux_amd64.tar.gz"
+      sha256 "0b70aafa8bac84b5ca2ea14c06cb2017fd51028942a3f0224a2eadd8f3854145"
 
       define_method(:install) do
         bin.install "windkraft-runner"
       end
     end
     if Hardware::CPU.arm? && Hardware::CPU.is_64_bit?
-      url "https://github.com/ostendorf-cloud/windkraft/releases/download/v0.1.1/windkraft-runner_0.1.1_linux_arm64.tar.gz"
-      sha256 "28d41fdaf76b022926e40acfa6af88950cb3a0f9644482ae0da98b1c9fda2f0b"
+      url "https://github.com/ostendorf-cloud/windkraft/releases/download/v0.2.0/windkraft-runner_0.2.0_linux_arm64.tar.gz"
+      sha256 "ce5de38d8c655d975bd50fcd1c022b8b18819d5207206f4981c7158b088c4666"
 
       define_method(:install) do
         bin.install "windkraft-runner"
