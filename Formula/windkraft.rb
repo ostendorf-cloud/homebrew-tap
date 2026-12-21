@@ -9,16 +9,16 @@ class Windkraft < Formula
 
   on_macos do
     if Hardware::CPU.intel?
-      url "https://github.com/ostendorf-cloud/windkraft/releases/download/v0.5.0/windkraft_0.5.0_darwin_amd64.tar.gz"
-      sha256 "cd71216e2bb24afea59fa3e81a8fe97319ba953afd34481ec19e7eea7bc0d589"
+      url "https://github.com/ostendorf-cloud/windkraft/releases/download/v0.6.0/windkraft_0.6.0_darwin_amd64.tar.gz"
+      sha256 "ba640d11679d64a02c4fa3e3bc8e4f4e280e3f47397e5d62d519af44c70b3cdd"
 
       define_method(:install) do
         bin.install "windkraft"
       end
     end
     if Hardware::CPU.arm?
-      url "https://github.com/ostendorf-cloud/windkraft/releases/download/v0.5.0/windkraft_0.5.0_darwin_arm64.tar.gz"
-      sha256 "d9ef1b2f01bbcf2311422583a0a17c25cab0d9000b11b73ea2e3180d88d321cd"
+      url "https://github.com/ostendorf-cloud/windkraft/releases/download/v0.6.0/windkraft_0.6.0_darwin_arm64.tar.gz"
+      sha256 "e9222bcccbaa83bef3fdbd6750d3296ebe7a93555e6828688a064038cd5d80df"
 
       define_method(:install) do
         bin.install "windkraft"
@@ -28,16 +28,16 @@ class Windkraft < Formula
 
   on_linux do
     if Hardware::CPU.intel? && Hardware::CPU.is_64_bit?
-      url "https://github.com/ostendorf-cloud/windkraft/releases/download/v0.5.0/windkraft_0.5.0_linux_amd64.tar.gz"
-      sha256 "aa1f19cd4626d9e5f1217d550a52f89df491fcf6919e0d88002c0ab722eafeaf"
+      url "https://github.com/ostendorf-cloud/windkraft/releases/download/v0.6.0/windkraft_0.6.0_linux_amd64.tar.gz"
+      sha256 "13a9759c0e92766b7d4b0f75d3234b342a3424f5f0c4c44ec568a9219aa07a1e"
 
       define_method(:install) do
         bin.install "windkraft"
       end
     end
     if Hardware::CPU.arm? && Hardware::CPU.is_64_bit?
-      url "https://github.com/ostendorf-cloud/windkraft/releases/download/v0.5.0/windkraft_0.5.0_linux_arm64.tar.gz"
-      sha256 "e2384586fa1fff94b55ca16067889ac82baf083d386140915b1b326158c21805"
+      url "https://github.com/ostendorf-cloud/windkraft/releases/download/v0.6.0/windkraft_0.6.0_linux_arm64.tar.gz"
+      sha256 "9f24439b7ad1537bc3496a47560092cdc81c2c7d70b8c816a5b1baee21208413"
 
       define_method(:install) do
         bin.install "windkraft"
