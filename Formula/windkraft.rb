@@ -9,16 +9,16 @@ class Windkraft < Formula
 
   on_macos do
     if Hardware::CPU.intel?
-      url "https://github.com/ostendorf-cloud/windkraft/releases/download/v0.11.0/windkraft_0.11.0_darwin_amd64.tar.gz"
-      sha256 "d2fe707a174d0949e9cace0c7418e1ed02a4db01eb41eb8eca6384ff15a19c57"
+      url "https://github.com/ostendorf-cloud/windkraft/releases/download/v0.12.0/windkraft_0.12.0_darwin_amd64.tar.gz"
+      sha256 "ef7134d2ec226d38a5baa29628e91b0c6ea42ffe1422c925fa6164c0e7c85312"
 
       define_method(:install) do
         bin.install "windkraft"
       end
     end
     if Hardware::CPU.arm?
-      url "https://github.com/ostendorf-cloud/windkraft/releases/download/v0.11.0/windkraft_0.11.0_darwin_arm64.tar.gz"
-      sha256 "601a691ee2df97edf7904a3e40e9c6abca9e308857041365cffe5ee409cfdc7e"
+      url "https://github.com/ostendorf-cloud/windkraft/releases/download/v0.12.0/windkraft_0.12.0_darwin_arm64.tar.gz"
+      sha256 "78e4fdce22c4d252a45449924c22f952f97fc13441ffc570ccf38d986b120ba8"
 
       define_method(:install) do
         bin.install "windkraft"
@@ -28,16 +28,16 @@ class Windkraft < Formula
 
   on_linux do
     if Hardware::CPU.intel? && Hardware::CPU.is_64_bit?
-      url "https://github.com/ostendorf-cloud/windkraft/releases/download/v0.11.0/windkraft_0.11.0_linux_amd64.tar.gz"
-      sha256 "19a3bbf0a81ae8e37e16a2a56b6953ffe1e39ebaf12147eed8a402d0042a3449"
+      url "https://github.com/ostendorf-cloud/windkraft/releases/download/v0.12.0/windkraft_0.12.0_linux_amd64.tar.gz"
+      sha256 "606bd3e9dee976678a0b1ed1320e8aa014864033bb55b819824fec570195c7bb"
 
       define_method(:install) do
         bin.install "windkraft"
       end
     end
     if Hardware::CPU.arm? && Hardware::CPU.is_64_bit?
-      url "https://github.com/ostendorf-cloud/windkraft/releases/download/v0.11.0/windkraft_0.11.0_linux_arm64.tar.gz"
-      sha256 "9ba1922bc74e66edb9bcb3be4c322fbb0c180ffda1db17c6751bdf3a42f34e6f"
+      url "https://github.com/ostendorf-cloud/windkraft/releases/download/v0.12.0/windkraft_0.12.0_linux_arm64.tar.gz"
+      sha256 "76b25cfe90af500d518e358f6edfbe36b0ee9e178f8479ee4d759b15219c0143"
 
       define_method(:install) do
         bin.install "windkraft"
