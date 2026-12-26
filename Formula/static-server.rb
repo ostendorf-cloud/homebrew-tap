@@ -9,16 +9,16 @@ class StaticServer < Formula
 
   on_macos do
     if Hardware::CPU.intel?
-      url "https://github.com/ostendorf-cloud/static-server/releases/download/v0.3.1/static-server_darwin_amd64.tar.gz"
-      sha256 "4b60ecef50ae4c42adaaa551a3a0e4534f30c28b5e5a5b1b066b0b1bea22b687"
+      url "https://github.com/ostendorf-cloud/static-server/releases/download/v0.4.0/static-server_darwin_amd64.tar.gz"
+      sha256 "0bd84b11d050c58811610aae9cc17c30f5291fce1eae684affdd741c340b0307"
 
       define_method(:install) do
         bin.install "static-server"
       end
     end
     if Hardware::CPU.arm?
-      url "https://github.com/ostendorf-cloud/static-server/releases/download/v0.3.1/static-server_darwin_arm64.tar.gz"
-      sha256 "50acadad88afcc4af798c332845c46f524b471d90d07f29d8fb48c213170e1ac"
+      url "https://github.com/ostendorf-cloud/static-server/releases/download/v0.4.0/static-server_darwin_arm64.tar.gz"
+      sha256 "e339bc1c184b64f3255d1b586ec0ecb6483ebe56aee57995b6423cafdeac7abe"
 
       define_method(:install) do
         bin.install "static-server"
@@ -28,16 +28,16 @@ class StaticServer < Formula
 
   on_linux do
     if Hardware::CPU.intel? && Hardware::CPU.is_64_bit?
-      url "https://github.com/ostendorf-cloud/static-server/releases/download/v0.3.1/static-server_linux_amd64.tar.gz"
-      sha256 "dacb8a89f09122e067166ea6d514f0d3d14dacece41522bbf4cd03fae4be00f1"
+      url "https://github.com/ostendorf-cloud/static-server/releases/download/v0.4.0/static-server_linux_amd64.tar.gz"
+      sha256 "445b85ef438da6bdf73c498ae99b76457b28ae58e361e5b54fe7627f0e220291"
 
       define_method(:install) do
         bin.install "static-server"
       end
     end
     if Hardware::CPU.arm? && Hardware::CPU.is_64_bit?
-      url "https://github.com/ostendorf-cloud/static-server/releases/download/v0.3.1/static-server_linux_arm64.tar.gz"
-      sha256 "3cbef38569c9d90ccad872eda64f98ec88b0bc8b5a7bd43abd2c624ee35f6593"
+      url "https://github.com/ostendorf-cloud/static-server/releases/download/v0.4.0/static-server_linux_arm64.tar.gz"
+      sha256 "7c9d42576ad10bc3ab097ccaa3d378b761c21a8daa8119a0d38f0698d3bea6ec"
 
       define_method(:install) do
         bin.install "static-server"
