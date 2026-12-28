@@ -11,16 +11,16 @@ class Gitcd < Formula
 
   on_macos do
     if Hardware::CPU.intel?
-      url "https://github.com/ostendorf-cloud/gitcd/releases/download/v0.3.0/gitcd_darwin_amd64.tar.gz"
-      sha256 "04de3fa36736ab311965295d62c00cb44c683059ee8b211e0fa4e80373d68f5a"
+      url "https://github.com/ostendorf-cloud/gitcd/releases/download/v0.3.1/gitcd_darwin_amd64.tar.gz"
+      sha256 "6df5cee16ef44a2784708f71ac5f482953206ed90b711f9e2d75dd1c973d5132"
 
       define_method(:install) do
         bin.install "gitcd"
       end
     end
     if Hardware::CPU.arm?
-      url "https://github.com/ostendorf-cloud/gitcd/releases/download/v0.3.0/gitcd_darwin_arm64.tar.gz"
-      sha256 "6a57b6803060584ed1042c45554f049dc1a402d5e5a9aba92150206e2f167f4e"
+      url "https://github.com/ostendorf-cloud/gitcd/releases/download/v0.3.1/gitcd_darwin_arm64.tar.gz"
+      sha256 "f092e775f03aa8451dd109dae398b109a3e323c0dd304a8b4093a818bd5dab13"
 
       define_method(:install) do
         bin.install "gitcd"
@@ -30,15 +30,15 @@ class Gitcd < Formula
 
   on_linux do
     if Hardware::CPU.intel? && Hardware::CPU.is_64_bit?
-      url "https://github.com/ostendorf-cloud/gitcd/releases/download/v0.3.0/gitcd_linux_amd64.tar.gz"
-      sha256 "8b8e1b3a0c47155081fb590b7a68003083059a34a7d441da1c82116753dcc113"
+      url "https://github.com/ostendorf-cloud/gitcd/releases/download/v0.3.1/gitcd_linux_amd64.tar.gz"
+      sha256 "1e289841ce6fbaf4acc21a035a8ad27e37666bb9bb884458acd005f8fe59fab9"
       define_method(:install) do
         bin.install "gitcd"
       end
     end
     if Hardware::CPU.arm? && Hardware::CPU.is_64_bit?
-      url "https://github.com/ostendorf-cloud/gitcd/releases/download/v0.3.0/gitcd_linux_arm64.tar.gz"
-      sha256 "db71024e6bc8dd8514aa3d2b0551206e1c6be48a982cc713e993623d69863e8a"
+      url "https://github.com/ostendorf-cloud/gitcd/releases/download/v0.3.1/gitcd_linux_arm64.tar.gz"
+      sha256 "4e89f9af2535fe7dddbe5e30329d7eb4286be9343d549b60d5cba19c42553dfb"
       define_method(:install) do
         bin.install "gitcd"
       end
