@@ -11,16 +11,16 @@ class ReleaseMe < Formula
 
   on_macos do
     if Hardware::CPU.intel?
-      url "https://github.com/ostendorf-cloud/release-me/releases/download/v0.10.1/release-me_darwin_amd64.tar.gz"
-      sha256 "bb651625eed909e3fe607721c68103e937b476bdeb1210d0f6b1204bc00b5c0e"
+      url "https://github.com/ostendorf-cloud/release-me/releases/download/v0.10.2/release-me_darwin_amd64.tar.gz"
+      sha256 "ca2244c5c078076402bff1b5acbaec9ca8996d95d9b076b30da9192b87919a19"
 
       define_method(:install) do
         bin.install "release-me"
       end
     end
     if Hardware::CPU.arm?
-      url "https://github.com/ostendorf-cloud/release-me/releases/download/v0.10.1/release-me_darwin_arm64.tar.gz"
-      sha256 "75e2f074039b52319c6bb8631873db597b275e6aaa1a32f91f453dbb40f1c9a5"
+      url "https://github.com/ostendorf-cloud/release-me/releases/download/v0.10.2/release-me_darwin_arm64.tar.gz"
+      sha256 "4f029c72b20b39ecaab037a0020a9feecc99507f938ee9ef0dcbbb6f733071fb"
 
       define_method(:install) do
         bin.install "release-me"
@@ -30,16 +30,16 @@ class ReleaseMe < Formula
 
   on_linux do
     if Hardware::CPU.intel? && Hardware::CPU.is_64_bit?
-      url "https://github.com/ostendorf-cloud/release-me/releases/download/v0.10.1/release-me_linux_amd64.tar.gz"
-      sha256 "50ac2437c40d37b9364d534f9417bedb74df135c74ef3b0c0a04702d16f04eaa"
+      url "https://github.com/ostendorf-cloud/release-me/releases/download/v0.10.2/release-me_linux_amd64.tar.gz"
+      sha256 "7f816be4891b696cd6259575b9c1319267074eb0c55edaa95aa0a0575fd2eebf"
 
       define_method(:install) do
         bin.install "release-me"
       end
     end
     if Hardware::CPU.arm? && Hardware::CPU.is_64_bit?
-      url "https://github.com/ostendorf-cloud/release-me/releases/download/v0.10.1/release-me_linux_arm64.tar.gz"
-      sha256 "87d4f9d367a7bbaeab3669edc8e6a74805f91dd2f002ff46f7ec8c7dec370d39"
+      url "https://github.com/ostendorf-cloud/release-me/releases/download/v0.10.2/release-me_linux_arm64.tar.gz"
+      sha256 "cbc83bd6d88892298db34a863393f19633b5baffbfc37790b2723d445c22b76b"
 
       define_method(:install) do
         bin.install "release-me"
