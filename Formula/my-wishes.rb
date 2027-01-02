@@ -9,16 +9,16 @@ class MyWishes < Formula
 
   on_macos do
     if Hardware::CPU.intel?
-      url "https://github.com/ostendorf-cloud/my-wishes/releases/download/v0.6.0/my-wishes_darwin_amd64.tar.gz"
-      sha256 "4a48a9355f2683aba80741f7087a39ddbca6886aae2d725596734d0620d7ce7f"
+      url "https://github.com/ostendorf-cloud/my-wishes/releases/download/v0.6.1/my-wishes_darwin_amd64.tar.gz"
+      sha256 "8d267351ba11e5da3aec5cdc4adebab6566e7ae3b3e5e70c2e942811313f36f8"
 
       define_method(:install) do
         bin.install "my-wishes"
       end
     end
     if Hardware::CPU.arm?
-      url "https://github.com/ostendorf-cloud/my-wishes/releases/download/v0.6.0/my-wishes_darwin_arm64.tar.gz"
-      sha256 "e642e07a7f3e6ee6f28e6bf3178d350f6ce901c4b39c9f3516bad2441700f03e"
+      url "https://github.com/ostendorf-cloud/my-wishes/releases/download/v0.6.1/my-wishes_darwin_arm64.tar.gz"
+      sha256 "107712258b93423e0f4d67c75b4ba517318801566566dd9b6cde8241b9a643a0"
 
       define_method(:install) do
         bin.install "my-wishes"
@@ -28,16 +28,16 @@ class MyWishes < Formula
 
   on_linux do
     if Hardware::CPU.intel? && Hardware::CPU.is_64_bit?
-      url "https://github.com/ostendorf-cloud/my-wishes/releases/download/v0.6.0/my-wishes_linux_amd64.tar.gz"
-      sha256 "9f17ab587c29dae9e982d909ae4be5ee0f9aa38550bd5eee6f76696876b563d4"
+      url "https://github.com/ostendorf-cloud/my-wishes/releases/download/v0.6.1/my-wishes_linux_amd64.tar.gz"
+      sha256 "aab31134f7c6c47b681a4e02a1aa9cc97a9d69b24ad8b8104be2a2cac29f52d9"
 
       define_method(:install) do
         bin.install "my-wishes"
       end
     end
     if Hardware::CPU.arm? && Hardware::CPU.is_64_bit?
-      url "https://github.com/ostendorf-cloud/my-wishes/releases/download/v0.6.0/my-wishes_linux_arm64.tar.gz"
-      sha256 "dc7ed4f25fd2a9269dc13455382a18d10b2a5b1b696f9bfb919f8dddab52e35a"
+      url "https://github.com/ostendorf-cloud/my-wishes/releases/download/v0.6.1/my-wishes_linux_arm64.tar.gz"
+      sha256 "07c237a649136a06a49792f6bfb84f07bda0dbcffa7b147d1f2801bfad50c0c1"
 
       define_method(:install) do
         bin.install "my-wishes"
